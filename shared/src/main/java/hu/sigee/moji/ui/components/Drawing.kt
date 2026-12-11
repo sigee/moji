@@ -20,6 +20,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,6 +56,22 @@ private const val BOX = StrokeLibrary.BOX
 
 /** Base brush width of the learner's ink, as a fraction of the pad width. */
 private const val HAND_WIDTH = 0.034f
+
+private fun List<Stroke>.pack(): ArrayList<FloatArray> = mapTo(ArrayList()) { stroke ->
+    FloatArray(stroke.size * 2).also { a -> stroke.forEachIndexed { i, p -> a[2 * i] = p.x; a[2 * i + 1] = p.y } }
+}
+
+private fun List<FloatArray>.unpack(): List<Stroke> = map { a -> List(a.size / 2) { i -> Point(a[2 * i], a[2 * i + 1]) } }
+
+/**
+ * Keeps what the learner drew through a rotation (the activity is recreated), for `rememberSaveable(stateSaver = …)`.
+ * Strokes are in the reference box, so they fit the pad whatever its new size.
+ */
+val StrokesSaver: Saver<List<Stroke>, ArrayList<FloatArray>> = Saver(save = { it.pack() }, restore = { it.unpack() })
+
+/** [StrokesSaver] for one drawing per kana of a word. */
+val DrawingsSaver: Saver<List<List<Stroke>>, ArrayList<ArrayList<FloatArray>>> =
+    Saver(save = { drawings -> drawings.mapTo(ArrayList()) { it.pack() } }, restore = { saved -> saved.map { it.unpack() } })
 
 /**
  * A manuscript-paper square to write on. Strokes are reported in the 109×109 reference box and drawn as

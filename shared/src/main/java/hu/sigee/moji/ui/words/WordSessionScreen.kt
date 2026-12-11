@@ -38,6 +38,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -77,6 +78,7 @@ import hu.sigee.moji.core.WordEvaluation
 import hu.sigee.moji.core.WordQuestion
 import hu.sigee.moji.core.WordSummary
 import hu.sigee.moji.ui.components.DrawingPad
+import hu.sigee.moji.ui.components.DrawingsSaver
 import hu.sigee.moji.ui.components.drawingFeedback as kanaDrawingFeedback
 import hu.sigee.moji.ui.components.SoundButton
 import hu.sigee.moji.ui.ink.InkButton
@@ -268,7 +270,7 @@ private fun Choices(question: WordQuestion, evaluation: WordEvaluation?, onAnswe
 
 @Composable
 private fun Typing(answered: Boolean, onAnswer: (WordAnswer) -> Unit) {
-    var text by remember { mutableStateOf("") }
+    var text by rememberSaveable { mutableStateOf("") }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
     val submit = { if (text.isNotBlank()) onAnswer(WordAnswer.Typed(text)) }
@@ -299,8 +301,8 @@ private fun WordDrawing(word: Word, evaluation: WordEvaluation?, onAnswer: (Word
     val ink = LocalInkColors.current
     val library = LocalContext.current.appContainer.strokes
     val answered = evaluation != null
-    var drawings by remember { mutableStateOf(List(word.kana.size) { emptyList<Stroke>() }) }
-    var selected by remember { mutableIntStateOf(0) }
+    var drawings by rememberSaveable(stateSaver = DrawingsSaver) { mutableStateOf(List(word.kana.size) { emptyList<Stroke>() }) }
+    var selected by rememberSaveable { mutableIntStateOf(0) }
     val results = evaluation?.drawings
     val count = word.kana.size
     fun reference(i: Int) = if (answered) results?.get(i)?.model ?: library.strokesFor(word.kana[i]) else null
