@@ -36,6 +36,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,6 +65,7 @@ import hu.sigee.moji.core.Stroke
 import hu.sigee.moji.core.Task
 import hu.sigee.moji.core.Word
 import hu.sigee.moji.ui.components.DrawingPad
+import hu.sigee.moji.ui.components.StrokesSaver
 import hu.sigee.moji.ui.components.drawingFeedback
 import hu.sigee.moji.ui.components.SoundButton
 import hu.sigee.moji.ui.components.StrokeOrderView
@@ -200,7 +202,7 @@ private fun Question(
     onContinue: (Boolean) -> Unit,
 ) {
     val answered = evaluation != null
-    var strokes by remember { mutableStateOf<List<Stroke>>(emptyList()) }
+    var strokes by rememberSaveable(stateSaver = StrokesSaver) { mutableStateOf<List<Stroke>>(emptyList()) }
     Column(Modifier.fillMaxSize()) {
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
@@ -293,7 +295,7 @@ private fun Choices(task: Task.Question, evaluation: Evaluation?, onAnswer: (Ans
 
 @Composable
 private fun Typing(answered: Boolean, onAnswer: (Answer) -> Unit) {
-    var text by remember { mutableStateOf("") }
+    var text by rememberSaveable { mutableStateOf("") }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
     val submit = { if (text.isNotBlank()) onAnswer(Answer.Typed(text)) }
